@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>پروژه‌های ژِنِرال</title>
+<link href="https://fonts.googleapis.com/css2?family=Lalezar&family=Vazirmatn:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--r:#ff1f3d;--d:#8b0014;--bg:#060204;--t:#f4e9ea}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:var(--bg);color:var(--t);font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.9;min-height:100vh}
+#rain{position:fixed;inset:0;width:100%;height:100%;z-index:-2}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 50% 0,rgba(139,0,20,.4),rgba(6,2,4,.85) 70%)}
+header{text-align:center;padding:64px 16px 32px}
+h1{font-family:Lalezar,Vazirmatn,sans-serif;font-weight:400;font-size:clamp(2.6rem,9vw,5.5rem);line-height:1.5;color:#fff;text-shadow:0 0 12px var(--r),0 0 40px var(--d)}
+.code{direction:ltr;font-family:monospace;color:var(--r)}
+main{max-width:1000px;margin:auto;padding:16px}
+#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+.card,dialog{background:rgba(18,5,9,.92);border:1px solid var(--d);border-radius:14px}
+.card{overflow:hidden;transition:.25s}
+.card:hover{transform:translateY(-4px);box-shadow:0 0 25px rgba(255,31,61,.45);border-color:var(--r)}
+.card img{width:100%;height:170px;object-fit:cover;display:block}
+.card div{padding:16px}
+.card h2{color:var(--r);font-size:1.2rem}
+.card p{white-space:pre-wrap;overflow-wrap:anywhere}
+.tech{font-size:.85rem;opacity:.7}
+button,.btn{font:inherit;cursor:pointer;background:linear-gradient(135deg,var(--r),var(--d));color:#fff;border:0;border-radius:8px;padding:8px 20px;text-decoration:none;display:inline-block;margin:6px 0 0 6px}
+.ghost{background:none;border:1px solid var(--d)}
+footer{text-align:center;padding:48px 16px}
+dialog{color:var(--t);margin:auto;width:min(440px,94vw);max-height:92vh;padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.8)}
+input,textarea{width:100%;font:inherit;background:#0b0305;color:#fff;border:1px solid var(--d);border-radius:8px;padding:8px 12px;margin:6px 0}
+.row{border-bottom:1px solid var(--d);padding:8px 0}
+.hide{display:none}
+#msg{color:#ffb3bd;min-height:1.9em}
+</style>
+</head>
+<body>
+<canvas id="rain"></canvas>
+<header>
+<h1>پروژه‌های ژِنِرال</h1>
+<p class="code">&lt;code&gt; build • break • repeat &lt;/code&gt;</p>
+</header>
+<main><div id="list"></div></main>
+<footer>
+<h3>پشتیبانی</h3>
+<a class="btn" href="https://t.me/USER_ZHENRAL" target="_blank" rel="noopener">پیام در تلگرام</a><br><br>
+<button class="ghost" id="open">مدیریت</button>
+</footer>
+
+<dialog id="panel">
+<h2>پنل مدیریت</h2>
+<p id="msg"></p>
+<form id="setup">
+  <p>راه‌اندازی اول (فقط یک بار روی هر دستگاه)</p>
+  <input id="owner" placeholder="نام کاربری GitHub" dir="ltr" required>
+  <input id="repo" placeholder="نام مخزن (repository)" dir="ltr" required>
+  <input id="token" type="password" placeholder="توکن GitHub" dir="ltr" required>
+  <input id="newpass" type="password" placeholder="رمز دلخواه (حداقل ۸ حرف)" minlength="8" required>
+  <button>ذخیره</button>
+</form>
+<form id="login">
+  <input id="pass" type="password" placeholder="رمز" required>
+  <button>ورود</button>
+  <button type="button" class="ghost" id="forget">تنظیم دوباره</button>
+</form>
+<div id="admin">
+  <form id="form">
+    <input id="title" placeholder="اسم پروژه" required>
+    <textarea id="desc" rows="3" placeholder="توضیحات"></textarea>
+    <input id="tech" placeholder="زبان / ابزار (مثلاً Java, Android)">
+    <input id="link" type="url" placeholder="لینک پروژه (https://...)" dir="ltr">
+    <label>عکس (اختیاری)<input id="img" type="file" accept="image/*"></label>
+    <button id="save">افزودن پروژه</button>
+    <button type="button" class="ghost" id="cancel">پاک کردن فرم</button>
+  </form>
+  <div id="rows"></div>
+</div>
+<button class="ghost" id="close">بستن / خروج</button>
+</dialog>
+
+<script>
+const $=id=>document.getElementById(id);
+let projects=[],cfg=null,editing=null;
+const KEY='zhenral-admin';
+const store={get(){try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}},set(v){localStorage.setItem(KEY,JSON.stringify(v))},del(){localStorage.removeItem(KEY)}};
+
+function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+function render(){
+  const list=$('list');list.textContent='';
+  if(!projects.length)list.append(el('p','هنوز پروژه‌ای اضافه نشده.'));
+  for(const p of projects){
+    const c=el('article','','card'),b=el('div');
+    if(p.image){const i=el('img');i.src=p.image;i.alt=p.title;c.append(i)}
+    b.append(el('h2',p.title),el('p',p.desc),el('p',p.tech,'tech'));
+    if(/^https?:\/\//i.test(p.link)){const a=el('a','مشاهده','btn');a.href=p.link;a.target='_blank';a.rel='noopener';b.append(a)}
+    c.append(b);list.append(c);
+  }
+  const rows=$('rows');rows.textContent='';
+  projects.forEach((p,n)=>{
+    const r=el('div','','row'),e=el('button','ویرایش'),d=el('button','حذف','ghost');
+    e.onclick=()=>{editing=p;$('title').value=p.title;$('desc').value=p.desc;$('tech').value=p.tech;$('link').value=p.link;$('save').textContent='ذخیره تغییرات';$('panel').scrollTop=0};
+    d.onclick=()=>{if(confirm('حذف «'+p.title+'»؟'))run(async()=>{await commit(a=>a.filter(x=>x.id!==p.id));clearForm()})};
+    r.append(el('strong',p.title),el('br'),e,d);rows.append(r);
+  });
+}
+
+// رمزنگاری توکن با رمز شما
+const enc=new TextEncoder();
+const b64=u=>{let s='';for(const x of new Uint8Array(u))s+=String.fromCharCode(x);return btoa(s)};
+const unb64=s=>Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0));
+async function keyFrom(pass,salt){
+  const base=await crypto.subtle.importKey('raw',enc.encode(pass),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:600000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+
+// ارتباط با GitHub
+async function api(path,opt={}){
+  const r=await fetch(`https://api.github.com/repos/${cfg.owner}/${cfg.repo}${path}`,{...opt,cache:'no-store',headers:{Authorization:'Bearer '+cfg.token,Accept:'application/vnd.github+json'}});
+  if(!r.ok){const e=new Error('خطای GitHub: '+r.status);e.status=r.status;throw e}
+  return r.json();
+}
+async function readFile(){
+  try{const f=await api('/contents/projects.json');return{sha:f.sha,data:JSON.parse(new TextDecoder().decode(unb64(f.content)))}}
+  catch(e){if(e.status===404)return{data:[]};throw e}
+}
+async function commit(change){
+  const {sha,data}=await readFile(),next=change(data);
+  await api('/contents/projects.json',{method:'PUT',body:JSON.stringify({message:'update projects',content:b64(enc.encode(JSON.stringify(next,null,1))),sha})});
+  projects=next;render();
+}
+async function upload(file){
+  const bmp=await createImageBitmap(file),k=Math.min(1,1000/bmp.width),cv=document.createElement('canvas');
+  cv.width=bmp.width*k;cv.height=bmp.height*k;cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);
+  const path=`images/${Date.now()}.jpg`;
+  await api('/contents/'+path,{method:'PUT',body:JSON.stringify({message:'add image',content:cv.toDataURL('image/jpeg',.82).split(',')[1]})});
+  return path;
+}
+
+let busy=false;
+async function run(job){
+  if(busy)return;busy=true;$('msg').textContent='صبر کن...';
+  try{await job();$('msg').textContent='انجام شد ✓ (تا چند دقیقه برای همه به‌روز می‌شه)'}
+  catch(e){$('msg').textContent=e.message}
+  busy=false;
+}
+function show(v){for(const id of['setup','login','admin'])$(id).classList.toggle('hide',id!==v)}
+function clearForm(){editing=null;$('form').reset();$('save').textContent='افزودن پروژه'}
+
+$('open').onclick=()=>{
+  $('msg').textContent='';show(store.get()?'login':'setup');
+  if(location.hostname.endsWith('.github.io')){$('owner').value=location.hostname.split('.')[0];$('repo').value=location.pathname.split('/')[1]||location.hostname}
+  $('panel').showModal();
+};
+$('panel').onclose=()=>{cfg=null;$('login').reset();$('setup').reset();clearForm()};
+$('close').onclick=()=>$('panel').close();
+$('cancel').onclick=clearForm;
+$('forget').onclick=()=>{if(confirm('توکن ذخیره‌شده پاک بشه؟')){store.del();show('setup')}};
+
+$('setup').onsubmit=e=>{e.preventDefault();run(async()=>{
+  cfg={owner:$('owner').value.trim(),repo:$('repo').value.trim(),token:$('token').value.trim()};
+  const info=await api('');
+  if(!info.permissions?.push)throw new Error('این توکن دسترسی نوشتن نداره');
+  const salt=crypto.getRandomValues(new Uint8Array(16)),iv=crypto.getRandomValues(new Uint8Array(12));
+  const data=await crypto.subtle.encrypt({name:'AES-GCM',iv},await keyFrom($('newpass').value,salt),enc.encode(JSON.stringify(cfg)));
+  projects=(await readFile()).data;
+  store.set({salt:b64(salt),iv:b64(iv),data:b64(data)});
+  render();show('admin');$('setup').reset();
+})};
+$('login').onsubmit=e=>{e.preventDefault();run(async()=>{
+  const s=store.get();
+  try{cfg=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:unb64(s.iv)},await keyFrom($('pass').value,unb64(s.salt)),unb64(s.data))))}
+  catch{throw new Error('رمز اشتباهه')}
+  projects=(await readFile()).data;render();show('admin');$('login').reset();
+})};
+$('form').onsubmit=e=>{e.preventDefault();run(async()=>{
+  const old=editing,file=$('img').files[0];
+  const p={id:old?old.id:Date.now(),title:$('title').value.trim(),desc:$('desc').value.trim(),tech:$('tech').value.trim(),link:$('link').value.trim(),image:old?old.image:''};
+  if(file)p.image=await upload(file);
+  await commit(a=>old?a.map(x=>x.id===p.id?p:x):[p,...a]);
+  clearForm();
+})};
+
+fetch('projects.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(d=>{if(!cfg){projects=d;render()}});
+
+// بک‌گراند بارش کد
+const cv=$('rain'),g=cv.getContext('2d'),chars='01{}<>/;=()[]#$&+*ifforclassvoid';
+let drops=[];
+function size(){cv.width=innerWidth;cv.height=innerHeight;drops=Array.from({length:Math.ceil(cv.width/18)},()=>Math.random()*cv.height/18)}
+function draw(){
+  g.fillStyle='rgba(6,2,4,.12)';g.fillRect(0,0,cv.width,cv.height);
+  g.font='15px monospace';
+  drops.forEach((y,i)=>{
+    g.fillStyle=Math.random()>.96?'#ff8a98':'#c4001d';
+    g.fillText(chars[Math.random()*chars.length|0],i*18,y*18);
+    drops[i]=y*18>cv.height&&Math.random()>.975?0:y+1;
+  });
+}
+addEventListener('resize',size);size();
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(draw,60);
+</script>
+</body>
+</html>
