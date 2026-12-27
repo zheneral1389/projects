@@ -11,15 +11,15 @@
 body{background:var(--bg);color:var(--t);font-family:Vazirmatn,Tahoma,sans-serif;line-height:1.9;min-height:100vh}
 #rain{position:fixed;inset:0;width:100%;height:100%;z-index:-2}
 body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 50% 0,rgba(139,0,20,.4),rgba(6,2,4,.85) 70%)}
-header{text-align:center;padding:64px 16px 32px}
+header{text-align:center;padding:40px 16px 16px}
 h1{font-family:Lalezar,Vazirmatn,sans-serif;font-weight:400;font-size:clamp(2.6rem,9vw,5.5rem);line-height:1.5;color:#fff;text-shadow:0 0 12px var(--r),0 0 40px var(--d)}
 .code{direction:ltr;font-family:monospace;color:var(--r)}
 main{max-width:1000px;margin:auto;padding:16px}
-#list{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
+#list{align-items:start;display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:20px}
 .card,dialog{background:rgba(18,5,9,.92);border:1px solid var(--d);border-radius:14px}
 .card{overflow:hidden;transition:.25s}
 .card:hover{transform:translateY(-4px);box-shadow:0 0 25px rgba(255,31,61,.45);border-color:var(--r)}
-.card img{width:100%;height:170px;object-fit:cover;display:block}
+.card img{width:100%;height:170px;object-fit:contain;background:#12050a;display:block}
 .card div{padding:16px}
 .card h2{color:var(--r);font-size:1.2rem}
 .card p{white-space:pre-wrap;overflow-wrap:anywhere}
@@ -31,8 +31,31 @@ dialog{color:var(--t);margin:auto;width:min(440px,94vw);max-height:92vh;padding:
 dialog::backdrop{background:rgba(0,0,0,.8)}
 input,textarea{width:100%;font:inherit;background:#0b0305;color:#fff;border:1px solid var(--d);border-radius:8px;padding:8px 12px;margin:6px 0}
 .row{border-bottom:1px solid var(--d);padding:8px 0}
-.hide{display:none}
+.hide{display:none!important}
+details{border:1px solid var(--d);border-radius:8px;margin:8px 0;padding:6px 10px}
+summary{cursor:pointer;font-weight:700}
+pre{direction:ltr;text-align:left;background:#000;color:#ff8a98;border-radius:6px;padding:8px;overflow-x:auto}
 #msg{color:#ffb3bd;min-height:1.9em}
+h2.big,.sectitle{font-family:Lalezar,Vazirmatn,sans-serif;font-weight:400;text-align:center;text-shadow:0 0 14px var(--r);font-size:1.9rem}
+.center{text-align:center}
+#search{padding:14px;border-radius:14px;margin:14px 0}
+#tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:12px}
+#tiles button{margin:0;padding:18px 8px;background:rgba(20,4,9,.9);border:1px solid var(--d);border-radius:16px;transition:.2s}
+#tiles button:hover{border-color:var(--r);transform:translateY(-3px);box-shadow:0 0 20px rgba(255,31,61,.45)}
+#tiles span{display:block;font-size:2rem}
+#tiles small{display:block;opacity:.6}
+#items details{background:rgba(20,4,9,.93);border-radius:12px;padding:10px 14px;border-right:4px solid var(--r)}
+#items summary{overflow-wrap:anywhere}
+#items p{white-space:pre-line}
+#items h3{margin:18px 0 4px;color:var(--r)}
+.note{background:rgba(20,4,9,.8);border-radius:10px;padding:8px 12px;margin:8px 0}
+.copy{display:flex;justify-content:space-between;gap:8px;align-items:center;width:100%;margin:6px 0;background:#000;border:1px dashed var(--r);color:#ff8a98;text-align:right}
+h2.big{margin-bottom:18px}
+#bot{width:min(720px,100vw);max-width:100vw;height:100%;max-height:100%;background:#0d0306;border-radius:0}
+#gclose{margin:0}
+.card .btn,.card .wide{display:block;width:100%;text-align:center;margin:10px 0 0}
+.card .wide{background:#14040a;border:1px solid var(--r)}
+#guide{direction:rtl}
 </style>
 </head>
 <body>
@@ -41,12 +64,21 @@ input,textarea{width:100%;font:inherit;background:#0b0305;color:#fff;border:1px 
 <h1>پروژه‌های ژِنِرال</h1>
 <p class="code">&lt;code&gt; build • break • repeat &lt;/code&gt;</p>
 </header>
-<main><div id="list"></div></main>
+<main><h2 class="big">پروژه‌ها</h2><div id="list"></div></main>
 <footer>
 <h3>پشتیبانی</h3>
 <a class="btn" href="https://t.me/USER_ZHENRAL" target="_blank" rel="noopener">پیام در تلگرام</a><br><br>
 <button class="ghost" id="open">مدیریت</button>
 </footer>
+
+<dialog id="bot">
+  <button type="button" class="ghost" id="gclose">✕ بستن</button>
+  <h2 class="sectitle" id="gtitle"></h2>
+  <input id="search" type="search" placeholder="🔍 جستجوی دستور...">
+  <div id="tiles"></div>
+  <button type="button" id="back" class="hide">→ برگشت به بخش‌ها</button>
+  <div id="items"></div>
+</dialog>
 
 <dialog id="panel">
 <h2>پنل مدیریت</h2>
@@ -69,6 +101,8 @@ input,textarea{width:100%;font:inherit;background:#0b0305;color:#fff;border:1px 
     <input id="title" placeholder="اسم پروژه" required>
     <textarea id="desc" rows="3" placeholder="توضیحات"></textarea>
     <input id="tech" placeholder="زبان / ابزار (مثلاً Java, Android)">
+    <textarea id="guide" rows="5" placeholder="راهنما (اختیاری)&#10;# 🔒 اسم بخش&#10;دستور :: توضیح"></textarea>
+    <small>راهنما: خط «# اسم بخش» یه بخش می‌سازه، و هر دستور رو به شکل «دستور :: توضیح» بنویس.</small>
     <input id="link" type="url" placeholder="لینک پروژه (https://...)" dir="ltr">
     <label>عکس (اختیاری)<input id="img" type="file" accept="image/*"></label>
     <button id="save">افزودن پروژه</button>
@@ -86,21 +120,25 @@ const KEY='zhenral-admin';
 const store={get(){try{return JSON.parse(localStorage.getItem(KEY))}catch{return null}},set(v){localStorage.setItem(KEY,JSON.stringify(v))},del(){localStorage.removeItem(KEY)}};
 
 function el(tag,text,cls){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;return e}
+const BOT={"id": 1, "title": "ربات مدیریت گروه", "desc": "بهترین ربات رایگانی که می‌تونی باهاش گپتو به بهترین روش ممکن مدیریت کنی.", "tech": "Python", "link": "https://rubika.ir/user_zhenral_bot", "image": "", "guide": "# 🚀 نصب و اجرا\nbash run.sh :: اجرای ربات. قبلش توکن ربات رو داخل فایل token.txt بذار.\n/owner :: دستوری که موقع اجرا چاپ می‌شه رو در چت خصوصی ربات بفرست تا مالک بشی.\n\n# 🎛 کلی و پنل\nراهنما :: همین راهنمای کامل\nراهنما قفل :: فقط یک بخش\nراهنما مدیریت :: بخش‌های قفل، اعضا، تنظیمات، ابزار و مالک\nپنل :: وضعیت قفل‌ها و تنظیمات اصلی\nپنل کامل :: وضعیت همه‌ی قفل‌ها و حدها\nآمار :: فعال‌ترین اعضای گروه\nآمار امروز :: پیام‌های امروز، دیروز و ۷ روز اخیر\nقوانین :: نمایش قوانین\nتنظیم قوانین متن :: ثبت قوانین گروه\nوضعیت :: زمان فعالیت ربات\nپینگ :: بررسی آنلاین بودن\n+ (هنوز فعال نیست)\nتست :: فقط اکانت اصلی ربات\n\n# 🔒 قفل‌ها\nقفل X / بازکردن X :: X یکی از موارد زیر:\n+ لینک، فوروارد، آیدی، فحش، فلود، گروه\n+ عکس، ویدیو، ویس، موزیک، گیف، استیکر، فایل، مخاطب، موقعیت، نظرسنجی\n+ انگلیسی، ایموجی، تکرار، طولانی، هشتگ، عدد، هنگی، مستهجن\nقفل هنگی :: پاک کردن پیام‌های هنگی (حروف روی‌هم‌چیده، کاراکتر نامرئی، تکرار بی‌رویه)\nقفل رسانه / بازکردن رسانه :: همه‌ی رسانه‌ها (عکس تا فایل)\nقفل همه / بازکردن همه :: همه‌ی قفل‌های جدید\nقفل گروه :: حذف پیام همه به جز ادمین‌ها\nلینک مجاز +site.ir :: افزودن دامنه‌ی مجاز\nلینک مجاز -site.ir :: حذف دامنه\nلیست لینک مجاز :: دامنه‌های مجاز\nفحش +کلمه / فحش -کلمه :: مدیریت کلمات ممنوعه\nلیست فحش :: کلمات ممنوعه\n\n# 👮 مدیریت اعضا (روی پیام فرد ریپلای کن)\nاخطار / حذف اخطار / اخطارها :: دادن اخطار، برداشتن اخطار و دیدن اخطارهای فرد\nبن / رفع بن :: مسدود کردن فرد یا برداشتن مسدودی\nسکوت / رفع سکوت :: بی‌صدا کردن فرد یا برداشتن سکوت\nسکوت 10 :: سکوت ۱۰ دقیقه‌ای\nبن موقت 60 :: بن ۶۰ دقیقه‌ای\nحذف :: پاک کردن پیام ریپلای‌شده\nحذف پیام‌ها :: پاک کردن پیام‌های اخیر همان فرد\nافزودن لیست سفید / حذف لیست سفید :: معافیت از قفل‌ها\nلیست سفید :: نمایش لیست سفید\nلقب متن :: ثبت لقب برای فرد\nحذف لقب :: برداشتن لقب\nپین / حذف پین :: سنجاق کردن پیام (اگر نسخه پشتیبانی کند)\n+ (هنوز فعال نیست)\n\n# ⚙️ تنظیمات\nحد اخطار 3 :: با رسیدن به این عدد بن می‌شود\nحد فلود 6 :: تعداد پیام در ۸ ثانیه\nحد طول 500 :: بیشینه‌ی حروف (قفل طولانی)\nحد ایموجی 8 :: بیشینه‌ی ایموجی (قفل ایموجی)\nحد تکرار 3 :: تعداد تکرار پیام (قفل تکرار)\nحالت آهسته 10 :: فاصله‌ی ثانیه‌ای بین پیام‌ها\nحالت آهسته خاموش :: خاموش کردن حالت آهسته\nحالت شب 23 7 :: قفل خودکار شبانه (ساعت تهران)\nحالت شب خاموش :: خاموش کردن قفل شبانه\nمجازات حذف / مجازات اخطار / مجازات سکوت / مجازات بن :: واکنش به قفل‌های جدید\nپیام سطح روشن / پیام سطح خاموش :: اعلام ارتقای سطح\n\n# 🧰 ابزار مدیریتی\n> لیست بن | لیست سکوت | لیست اخطار\nرفع سکوت همه :: برداشتن سکوت همه\nریست اخطارها :: پاک کردن همه‌ی اخطارها\nریست آمار :: صفر کردن آمار، امتیاز و اعتبار\nپاکسازی 30 :: حذف ۳۰ پیام آخر\nلاگ :: آخرین رویدادهای مدیریتی\nاعلان متن :: اعلان تزئینی\nقرعه کشی :: انتخاب تصادفی از اعضای فعال\nنظرسنجی سوال | گزینه ۱ | گزینه ۲ :: شروع نظرسنجی\nپایان نظرسنجی :: بستن نظرسنجی\nذخیره نام = متن :: ساخت یادداشت\nحذف یادداشت نام :: حذف یادداشت\n\n# 👑 مالک ربات\nافزودن ادمین / حذف ادمین :: (ریپلای) ادمین ربات\nفعال :: اولین نفری که بنویسد مالک گروه می‌شود\nانتقال مالکیت :: (ریپلای) مالک جدید\nبازپس گیری مالکیت :: فقط سازنده‌ی ربات\nبکاپ :: فقط سازنده‌ی ربات\nریست گروه :: بعد از آن بنویس: تایید ریست\n\n# 👤 پروفایل و امتیاز\nمن / پروفایل / کارت من / رتبه :: کارت شما (با ریپلای: کارت فرد دیگر)\nبرترین‌ها :: ۱۰ نفر برتر\nاعتبار :: امتیاز اعتبار\nممنون / مرسی / تشکر :: یک اعتبار برای فرد\n+ اول روی پیام فرد ریپلای کن.\nغایب دلیل :: حالت غایب\nآیدی / شناسه :: شناسه‌ها\nادمین‌ها :: فهرست مالک و ادمین‌های ربات\n\n# 🧩 ابزارهای کاربردی\nساعت / تاریخ / امروز :: تاریخ شمسی و ساعت تهران\nحساب 12*(3+4) :: ماشین‌حساب (+ - * / ^ %)\nمحاسبه عبارت :: همان ماشین‌حساب\nمعکوس متن :: برعکس کردن متن\nطول متن X :: تعداد حروف و کلمات\nیادداشت نام / #نام :: نمایش یادداشت\nلیست یادداشت :: یادداشت‌ها\nیادآوری 10 دقیقه متن :: (ثانیه | دقیقه | ساعت)\nرای 1 :: رأی در نظرسنجی\nنتیجه نظرسنجی :: نتیجه‌ی لحظه‌ای\nگزارش :: (ریپلای) گزارش پیام مزاحم به مالک\nپیشنهاد متن :: ارسال پیشنهاد به مالک\n\n# 🎮 سرگرمی و بازی\n> سکه | تاس | شانس | فال | جوک\nجرات / حقیقت :: جرأت یا حقیقت\nعدد تصادفی 1 100 :: عدد تصادفی بین دو عدد\nایشیپ :: (ریپلای) درصد عشق دو نفر\nبازی سنگ / بازی کاغذ / بازی قیچی :: بازی با ربات\nبازی حدس :: شروع بازی؛ بعد فقط عدد ۱ تا ۱۰۰ بفرست\n\n# 🎵 موزیک\nلیست موزیک :: آهنگ‌های پوشه music\nموزیک اسم‌آهنگ :: ارسال آهنگ از پوشه\nپخش اسم‌آهنگ :: اول پوشه music، بعد جستجوی آنلاین (Jamendo)\nپخش لینک‌مستقیم‌mp3 :: دانلود و ارسال\n\n# 📞 کال (هنوز فعال نیست)\nکال / شروع کال :: شروع ویس‌چت گروه\nبستن کال / پایان کال :: پایان ویس‌چت\n\n# 🗣 سخنگو\nسخنگو روشن / سخنگو خاموش :: روشن یا خاموش کردن پاسخ‌گویی ربات\nیاد بگیر سلام = سلام عزیزم :: ثبت پاسخ (می‌تونی «آموزش سلام = ...» هم بنویسی)\nچند پاسخ برای یک سوال :: هر بار یکی تصادفی انتخاب میشه\nیاد بگیر (و زیرش چند خط «سوال = جواب») :: ثبت چند پاسخ یک‌جا\nآموزش پیش فرض :: بارگذاری پاسخ‌های آماده‌ی کوچک (حدود ۱۷۰ مورد)\nآموزش حجیم :: بارگذاری ۱۰٬۰۰۰ پاسخ از فایل talk_10000.txt (کنار groupbot.py بذارش)\nفراموش سلام :: حذف همه‌ی پاسخ‌های آن سوال\nلیست سخنگو :: پاسخ‌های ثبت‌شده\n\n# 🎨 گرافیک و ظاهر ربات\nلیست تم :: فهرست تم‌ها (صفحه‌ای)\nلیست تم 3 :: صفحه‌ی سوم\nتم 25 / تم نام :: انتخاب تم (مثلاً: تم طلایی نگین)\nتم تصادفی :: انتخاب تصادفی\n> پیش نمایش تم 25 | پیش نمایش تم نام\nنمونه پیام :: نمایش همه‌ی انواع پیام در تم فعلی\n> اعداد فارسی روشن | اعداد فارسی خاموش\nپانویس روشن / پانویس خاموش :: خط پایین قاب\nتنظیم پانویس متن :: متن دلخواه پانویس\n> ساعت پانویس روشن | ساعت پانویس خاموش\nفونت Hello :: فونت‌های لاتین\nکشیده سلام :: کشیده‌نویسی فارسی\nبنر متن :: بنر تزئینی\nکادر متن :: قرار دادن متن در قاب\nنوار 70 :: نوار پیشرفت\nهنر :: فهرست هنرها | هنر عشق ← نمایش یک هنر\n\n# 🎞 ساخت گیف\nگیف متن سلام :: گیف متنی رنگی\nگیف رنگی متن / گیف چشمک متن / گیف تایپ متن / گیف متحرک متن :: افکت‌های مختلف\nگیف :: تبدیل به گیف\n+ اول روی پیام فرد ریپلای کن.\n> هر نفر هر ۲۰ تا ۳۰ ثانیه یک‌بار می‌تونه (ادمین‌ها محدودیت ندارن)\n> برای نوشته‌ی فارسی خوب، فایل فونت فارسی (font.ttf) کنار ربات بذار\n> برای تبدیل ویدیو: ffmpeg لازمه (Termux: pkg install ffmpeg)\n\n# 🔞 فیلتر محتوای مستهجن\nقفل مستهجن / بازکردن مستهجن :: حذف عکس، ویدیو و گیف نامناسب\nوضعیت مستهجن :: موتور تشخیص و تنظیمات\nحد مستهجن 60 :: حساسیت (۲۰ تا ۹۵؛ کمتر = سخت‌گیرتر)\n> مجازات مستهجن حذف | اخطار | سکوت | بن\nتست مستهجن :: (ریپلای روی عکس یا ویدیو) نمایش امتیاز بدون حذف\n> نیاز به یک موتور تشخیص: pip install nudenet (آفلاین)\n> یا تنظیم SIGHTENGINE_USER و SIGHTENGINE_SECRET (سرویس آنلاین)\n> برای ویدیو و گیف: ffmpeg لازمه\n> ادمین‌ها و لیست سفید بررسی نمیشن\n\n# ✨ امکانات جدید\nزمان‌بندی 08:00 متن :: ارسال روزانه (ادمین)\n> لیست زمان‌بندی | حذف زمان‌بندی 1\nگزارش امروز :: آمار همین امروز (ادمین)\n> گزارش شبانه 23:00 | گزارش شبانه خاموش\nآموزش شوخی :: ۲۰ هزار پاسخ طنز برای سخنگو (ادمین)\nمسابقه :: ۱۰ سؤال | جدول مسابقه | پایان مسابقه\n\n# 💬 امکانات گپ\n## 👋 خوشامد (با اولین پیام عضو)\nخوشامد روشن / خوشامد خاموش :: روشن یا خاموش کردن پیام خوشامد (فقط مدیر)\nمتن خوشامد سلام {name} :: متن دلخواه\n+ {name} اسم، {group} گپ، {time} ساعت، {date} تاریخ\n## 📊 آمار\nآمار :: دیدن آمار خودت (همه)\nآمار :: آمار اون فرد (مالک و ادمین)\n+ اول روی پیام فرد ریپلای کن.\nآمار گپ / آمار گروه :: دیدن آمار کل گروه (مالک و ادمین)\nاسم من علی :: اسمت توی آمار\n## 🪪 اصل و لقب\nثبت اصل متن / ثبت لقب متن :: برای خودت\nثبت اصل متن :: برای بقیه (مالک و ادمین)\n+ اول روی پیام فرد ریپلای کن.\n> حذف اصل | حذف لقب\nاصل / لقب :: دیدن اصل یا لقب. با ریپلای، مال فرد دیگه.\nمشخصات من :: آمار و مشخصاتت\nمالک :: نمایش مالک گروه\n## 📣 تگ (مالک و ادمین)\n> تگ ۱۰۰ | تگ ۲۰ | تگ اعضا\n## 🌟 کاربر ویژه\nویژه :: اختیارات مالک، جز انتقال مالکیت (فقط مالک)\n+ اول روی پیام فرد ریپلای کن.\nحذف ویژه :: (فقط مالک)\n+ اول روی پیام فرد ریپلای کن.\nلیست ویژه :: دیدن کاربران ویژه (مالک و ادمین)\n## 🧹 فیلتر کلمه (مدیر)\nفیلتر بیو چک / رفع فیلتر بیو چک :: فعال یا غیرفعال کردن فیلتر عبارت «بیو چک» (مدیر)\nلیست فیلتر :: دیدن کلمات فیلترشده\n## 🚫 ریم خودکار «بیو چک» (مدیر)\n> ضد بیو روشن | ضد بیو خاموش\n> ربات باید ادمین باشه و اجازه‌ی حذف عضو داشته باشه\n## 💬 پیوی ربات\nمنو :: دکمه‌ها\n👤 مشخصات من :: ثبت اصل و لقب هم همینجا\n➕ افزودن ربات :: آموزش نصب\n🎛 خاموش/روشن هر گپ :: فقط سازنده\n## ✍️ دستورها با «آ» و «ا» هر دو کار می‌کنن"};
+const seed=d=>d.some(x=>x.id===1)?d:[BOT,...d];
+const live=()=>seed(projects).filter(p=>!p.deleted);
 function render(){
   const list=$('list');list.textContent='';
-  if(!projects.length)list.append(el('p','هنوز پروژه‌ای اضافه نشده.'));
-  for(const p of projects){
+  if(!live().length)list.append(el('p','هنوز پروژه‌ای اضافه نشده.'));
+  for(const p of live()){
     const c=el('article','','card'),b=el('div');
     if(p.image){const i=el('img');i.src=p.image;i.alt=p.title;c.append(i)}
     b.append(el('h2',p.title),el('p',p.desc),el('p',p.tech,'tech'));
-    if(/^https?:\/\//i.test(p.link)){const a=el('a','مشاهده','btn');a.href=p.link;a.target='_blank';a.rel='noopener';b.append(a)}
+    if(/^https?:\/\//i.test(p.link)){const a=el('a','🚀 رفتن به پروژه','btn');a.href=p.link;a.target='_blank';a.rel='noopener';b.append(a)}
+    if((p.guide||'').trim()){const h=el('button','📖 راهنمای پروژه','wide');h.onclick=()=>openGuide(p);b.append(h)}
     c.append(b);list.append(c);
   }
   const rows=$('rows');rows.textContent='';
-  projects.forEach((p,n)=>{
+  live().forEach(p=>{
     const r=el('div','','row'),e=el('button','ویرایش'),d=el('button','حذف','ghost');
-    e.onclick=()=>{editing=p;$('title').value=p.title;$('desc').value=p.desc;$('tech').value=p.tech;$('link').value=p.link;$('save').textContent='ذخیره تغییرات';$('panel').scrollTop=0};
-    d.onclick=()=>{if(confirm('حذف «'+p.title+'»؟'))run(async()=>{await commit(a=>a.filter(x=>x.id!==p.id));clearForm()})};
+    e.onclick=()=>{editing=p;$('title').value=p.title;$('desc').value=p.desc;$('tech').value=p.tech;$('link').value=p.link;$('guide').value=p.guide||'';$('save').textContent='ذخیره تغییرات';$('panel').scrollTop=0};
+    d.onclick=()=>{if(confirm('حذف «'+p.title+'»؟'))run(async()=>{await commit(a=>p.id===1?a.map(x=>x.id===1?{id:1,deleted:true}:x):a.filter(x=>x.id!==p.id));clearForm()})};
     r.append(el('strong',p.title),el('br'),e,d);rows.append(r);
   });
 }
@@ -125,13 +163,13 @@ async function readFile(){
   catch(e){if(e.status===404)return{data:[]};throw e}
 }
 async function commit(change){
-  const {sha,data}=await readFile(),next=change(data);
+  const {sha,data}=await readFile(),next=change(seed(data));
   await api('/contents/projects.json',{method:'PUT',body:JSON.stringify({message:'update projects',content:b64(enc.encode(JSON.stringify(next,null,1))),sha})});
   projects=next;render();
 }
 async function upload(file){
   const bmp=await createImageBitmap(file),k=Math.min(1,1000/bmp.width),cv=document.createElement('canvas');
-  cv.width=bmp.width*k;cv.height=bmp.height*k;cv.getContext('2d').drawImage(bmp,0,0,cv.width,cv.height);
+  cv.width=bmp.width*k;cv.height=bmp.height*k;const x=cv.getContext('2d');x.fillStyle='#fff';x.fillRect(0,0,cv.width,cv.height);x.drawImage(bmp,0,0,cv.width,cv.height);
   const path=`images/${Date.now()}.jpg`;
   await api('/contents/'+path,{method:'PUT',body:JSON.stringify({message:'add image',content:cv.toDataURL('image/jpeg',.82).split(',')[1]})});
   return path;
@@ -175,29 +213,96 @@ $('login').onsubmit=e=>{e.preventDefault();run(async()=>{
 })};
 $('form').onsubmit=e=>{e.preventDefault();run(async()=>{
   const old=editing,file=$('img').files[0];
-  const p={id:old?old.id:Date.now(),title:$('title').value.trim(),desc:$('desc').value.trim(),tech:$('tech').value.trim(),link:$('link').value.trim(),image:old?old.image:''};
+  const p={id:old?old.id:Date.now(),title:$('title').value.trim(),desc:$('desc').value.trim(),tech:$('tech').value.trim(),link:$('link').value.trim(),guide:$('guide').value.trim(),image:old?old.image:''};
   if(file)p.image=await upload(file);
   await commit(a=>old?a.map(x=>x.id===p.id?p:x):[p,...a]);
   clearForm();
 })};
 
+render();
 fetch('projects.json',{cache:'no-store'}).then(r=>r.ok?r.json():[]).catch(()=>[]).then(d=>{if(!cfg){projects=d;render()}});
 
-// بک‌گراند بارش کد
-const cv=$('rain'),g=cv.getContext('2d'),chars='01{}<>/;=()[]#$&+*ifforclassvoid';
-let drops=[];
-function size(){cv.width=innerWidth;cv.height=innerHeight;drops=Array.from({length:Math.ceil(cv.width/18)},()=>Math.random()*cv.height/18)}
-function draw(){
-  g.fillStyle='rgba(6,2,4,.12)';g.fillRect(0,0,cv.width,cv.height);
-  g.font='15px monospace';
-  drops.forEach((y,i)=>{
-    g.fillStyle=Math.random()>.96?'#ff8a98':'#c4001d';
-    g.fillText(chars[Math.random()*chars.length|0],i*18,y*18);
-    drops[i]=y*18>cv.height&&Math.random()>.975?0:y+1;
-  });
+// راهنمای پروژه
+let GUIDES=[];
+function parse(text){
+  const out=[];let sec=null,last=null;
+  for(const raw of text.split('\n')){
+    const l=raw.trim();if(!l)continue;
+    if(l.startsWith('# ')){const [icon,...n]=l.slice(2).split(' ');sec={i:n.length?icon:'📄',n:n.join(' ')||icon,x:[]};out.push(sec);last=null;continue}
+    if(!sec){sec={i:'📄',n:'راهنما',x:[]};out.push(sec)}
+    if(l.startsWith('## ')){sec.x.push({h:l.slice(3)});last=null}
+    else if(l.startsWith('+ ')&&last)last.d+='\n'+l.slice(2);
+    else if(l.startsWith('> '))sec.x.push({n:l.slice(2)});
+    else if(l.includes('::')){const k=l.indexOf('::'),t=l.slice(0,k).trim();last={t,d:l.slice(k+2).trim(),c:t.split(' / ')};sec.x.push(last)}
+    else if(l.includes('|')){const [t,d='',...c]=l.split('|').map(v=>v.trim());last={t,d,c:c.length?[c.join(' | ')]:[]};sec.x.push(last)}
+    else sec.x.push({n:l});
+  }
+  return out;
 }
-addEventListener('resize',size);size();
-if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(draw,60);
+function item(x){
+  if(x.h)return el('h3',x.h);
+  if(x.n)return el('p',x.n,'note');
+  const d=el('details');d.append(el('summary',x.t+(x.d.includes('ریپلای کن')?' ↩️ (ریپلای)':'')),el('p',x.d));
+  for(const one of x.c){
+    const b=el('button','','copy'),t=el('span',one),k=el('small','📋 کپی');b.type='button';b.append(t,k);
+    b.onclick=()=>navigator.clipboard.writeText(one).then(()=>{k.textContent='✓ کپی شد';setTimeout(()=>k.textContent='📋 کپی',1200)},()=>{k.textContent='دستی کپی کن'});
+    d.append(b);
+  }
+  return d;
+}
+function view(list,title){
+  $('items').textContent='';
+  $('tiles').classList.toggle('hide',!!list);$('back').classList.toggle('hide',!list||GUIDES.length<2);
+  if(!list)return;
+  $('items').append(el('h2',title,'sectitle'),...list.map(item));
+}
+const home=()=>GUIDES.length===1?view(GUIDES[0].x,GUIDES[0].i+' '+GUIDES[0].n):view();
+function openGuide(p){
+  GUIDES=parse(p.guide);$('gtitle').textContent='راهنمای '+p.title;$('search').value='';$('tiles').textContent='';
+  for(const s of GUIDES){
+    const b=el('button'),n=s.x.filter(x=>x.t).length;b.type='button';
+    b.append(el('span',s.i),el('strong',s.n),el('small',n?n+' دستور':'توضیحات'));
+    b.onclick=()=>{view(s.x,s.i+' '+s.n);$('bot').scrollTop=0};$('tiles').append(b);
+  }
+  home();$('bot').showModal();$('bot').scrollTop=0;
+}
+$('gclose').onclick=()=>$('bot').close();
+$('back').onclick=()=>{$('search').value='';view()};
+$('search').oninput=()=>{
+  const q=$('search').value.trim();if(!q)return home();
+  const found=GUIDES.flatMap(s=>s.x).filter(x=>[x.t,x.d,x.n].join(' ').includes(q));
+  view(found,found.length?'نتیجه جستجو':'چیزی پیدا نشد');
+};
+
+// بک‌گراند برنامه‌نویسی: کدهای شناور + شبکه
+const cv=$('rain'),g=cv.getContext('2d');
+const SNIP=['def main():','import os','public static void main','System.out.println();','while True:','if (x > 0) {','return 0;','git push origin main','await client.run()','SELECT * FROM users','<code/>','{ }','=>','#!/bin/bash','class Bot:','for i in range(10):','npm start','01101001'];
+let W,H,words,dots;
+const rnd=n=>Math.random()*n;
+function size(){
+  W=cv.width=innerWidth;H=cv.height=innerHeight;
+  words=Array.from({length:Math.ceil(W*H/22000)},()=>({x:rnd(W),y:rnd(H),z:.3+rnd(.7),t:SNIP[rnd(SNIP.length)|0]}));
+  dots=Array.from({length:Math.min(70,W*H/14000|0)},()=>({x:rnd(W),y:rnd(H),a:rnd(.5)-.25,b:rnd(.5)-.25}));
+}
+function draw(){
+  g.clearRect(0,0,W,H);
+  dots.forEach((p,i)=>{
+    p.x=(p.x+p.a+W)%W;p.y=(p.y+p.b+H)%H;
+    g.fillStyle='rgba(255,31,61,.6)';g.fillRect(p.x-1,p.y-1,3,3);
+    for(const q of dots.slice(i+1)){
+      const d=Math.hypot(p.x-q.x,p.y-q.y);
+      if(d<110){g.strokeStyle=`rgba(255,31,61,${(1-d/110)*.3})`;g.beginPath();g.moveTo(p.x,p.y);g.lineTo(q.x,q.y);g.stroke()}
+    }
+  });
+  g.direction='ltr';g.textAlign='left';
+  for(const w of words){
+    w.y-=w.z*.6;if(w.y<-20){w.y=H+20;w.x=rnd(W)}
+    g.font=`${10+w.z*8}px monospace`;g.fillStyle=`rgba(255,45,75,${w.z*.38})`;g.fillText(w.t,w.x,w.y);
+  }
+}
+let lastW=0;
+addEventListener('resize',()=>{if(innerWidth!==lastW){lastW=innerWidth;size()}});lastW=innerWidth;size();draw();
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(draw,50);
 </script>
 </body>
 </html>
