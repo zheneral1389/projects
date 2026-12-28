@@ -56,11 +56,40 @@ h2.big{margin-bottom:18px}
 .card .btn,.card .wide{display:block;width:100%;text-align:center;margin:10px 0 0}
 .card .wide{background:#14040a;border:1px solid var(--r)}
 #guide{direction:rtl}
+/* جلوه‌های ویژه */
+html{scroll-behavior:smooth}
+h1{background:linear-gradient(100deg,#fff 20%,#ff1f3d 40%,#ffb3bd 50%,#ff1f3d 60%,#fff 80%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 0 16px rgba(255,31,61,.8));padding:0 8px}
+.code{display:inline-block;background:rgba(0,0,0,.6);border:1px solid var(--d);border-radius:30px;padding:6px 18px;min-width:270px;text-align:left}
+.code::after{content:"▍"}
+h2.big::after{content:"";display:block;width:90px;height:3px;margin:6px auto 0;border-radius:3px;background:linear-gradient(90deg,transparent,var(--r),transparent)}
+#list{perspective:1200px}
+.card{position:relative;border:2px solid transparent;border-radius:22px;backdrop-filter:blur(8px);
+background:linear-gradient(rgba(20,5,10,.9),rgba(10,2,5,.94)) padding-box,conic-gradient(from var(--a),#3a0009,#ff1f3d,#3a0009 35%,#3a0009 50%,#ff1f3d,#3a0009 85%) border-box;
+box-shadow:0 12px 40px rgba(139,0,20,.45);transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .15s,box-shadow .25s}
+.card:hover{transform:rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-4px);border-color:transparent}
+.card::before{content:"● ● ●";display:block;direction:ltr;padding:8px 16px 0;color:var(--r);letter-spacing:3px;font-size:.7rem}
+.card h2{font-family:Lalezar,Vazirmatn,sans-serif;font-weight:400;font-size:1.7rem}
+.btn,button{position:relative;overflow:hidden;border-radius:12px;transition:transform .15s,box-shadow .25s}
+.btn:active,button:active{transform:scale(.96)}
+.btn::after{content:"";position:absolute;top:0;bottom:0;width:40%;left:-60%;background:linear-gradient(100deg,transparent,rgba(255,255,255,.35),transparent);transform:skewX(-20deg)}
+#tiles button{background:linear-gradient(160deg,rgba(70,8,20,.9),rgba(14,3,7,.95));box-shadow:inset 0 1px 0 rgba(255,255,255,.08),0 6px 18px rgba(0,0,0,.5)}
+#tiles span{filter:drop-shadow(0 0 10px rgba(255,31,61,.9))}
+dialog[open]{animation:pop .3s ease}
+dialog::backdrop{backdrop-filter:blur(6px)}
+footer{margin-top:24px;border-top:1px solid var(--d);background:linear-gradient(transparent,rgba(139,0,20,.22))}
+@property --a{syntax:"<angle>";initial-value:0deg;inherits:false}
+@keyframes spin{to{--a:360deg}}
+@keyframes shine{to{background-position:-250% 0}}
+@keyframes sweep{60%,100%{left:130%}}
+@keyframes pop{from{opacity:0;transform:scale(.92) translateY(20px)}}
+@media (prefers-reduced-motion:no-preference){h1{animation:shine 6s linear infinite}.card{animation:spin 5s linear infinite,pop .6s ease}.btn::after{animation:sweep 3s ease-in-out infinite}}
+#orb{display:block;width:min(360px,92vw);aspect-ratio:1;margin:-20px auto -10px;touch-action:pan-y;cursor:grab}
 </style>
 </head>
 <body>
 <canvas id="rain"></canvas>
 <header>
+<canvas id="orb" aria-hidden="true"></canvas>
 <h1>پروژه‌های ژِنِرال</h1>
 <p class="code">&lt;code&gt; build • break • repeat &lt;/code&gt;</p>
 </header>
@@ -303,6 +332,72 @@ function draw(){
 let lastW=0;
 addEventListener('resize',()=>{if(innerWidth!==lastW){lastW=innerWidth;size()}});lastW=innerWidth;size();draw();
 if(!matchMedia('(prefers-reduced-motion: reduce)').matches)setInterval(draw,50);
+// تایپ خودکار و چرخش سه‌بعدی کارت‌ها
+if(!matchMedia('(prefers-reduced-motion: reduce)').matches){
+  const line=document.querySelector('.code'),words=['<code> build • break • repeat </code>','print("Welcome to ZHENRAL")','git commit -m "new project"'];
+  let w=0,n=0,dir=1;
+  (function type(){
+    n+=dir;line.textContent=words[w].slice(0,n);let wait=dir>0?70:30;
+    if(n===words[w].length){dir=-1;wait=1800}else if(!n){dir=1;w=(w+1)%words.length}
+    setTimeout(type,wait);
+  })();
+  $('list').addEventListener('pointermove',e=>{
+    const c=e.target.closest('.card');if(!c||e.pointerType!=='mouse')return;
+    const r=c.getBoundingClientRect();
+    c.style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*8+'deg');
+    c.style.setProperty('--rx',(.5-(e.clientY-r.top)/r.height)*8+'deg');
+  });
+  $('list').addEventListener('pointerout',e=>{const c=e.target.closest('.card');if(c&&!c.contains(e.relatedTarget)){c.style.removeProperty('--rx');c.style.removeProperty('--ry')}});
+}
+// کره سه‌بعدی
+(function(){
+  const c=$('orb'),x=c.getContext('2d'),still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const S=720;c.width=c.height=S;x.direction='ltr';x.textAlign='center';x.textBaseline='middle';
+  const N=420,CH='01{}<>/=;#';
+  const pts=Array.from({length:N},(_,i)=>{const y=1-2*(i+.5)/N,r=Math.sqrt(1-y*y),a=i*2.39996;return{x:Math.cos(a)*r,y,z:Math.sin(a)*r,ch:i%5?'':CH[i%CH.length]}});
+  let ay=0,speed=.006,drag=null,t=0;
+  c.onpointerdown=e=>{drag=e.clientX;c.setPointerCapture(e.pointerId)};
+  c.onpointermove=e=>{if(drag===null)return;const d=e.clientX-drag;drag=e.clientX;ay+=d*.01;speed=d*.002;if(still)draw()};
+  c.onpointerup=c.onpointercancel=()=>drag=null;
+  function proj(px,py,pz,tilt){
+    const X=px*Math.cos(ay)+pz*Math.sin(ay),Z=pz*Math.cos(ay)-px*Math.sin(ay);
+    const Y=py*Math.cos(tilt)-Z*Math.sin(tilt),Z2=py*Math.sin(tilt)+Z*Math.cos(tilt),k=3/(3-Z2);
+    return[S/2+X*k*S*.26,S/2+Y*k*S*.26,Z2,k];
+  }
+  function ring(rad,lean,spin,front){
+    for(let i=0;i<90;i++){
+      const a=i/90*6.283+spin,px=Math.cos(a)*rad,pz=Math.sin(a)*rad;
+      const [X,Y,Z,k]=proj(px,px*lean,pz,.35);
+      if((Z>0)!==front)continue;
+      x.fillStyle=`rgba(255,${i%15?60:220},${i%15?80:225},${front?.9:.3})`;
+      x.beginPath();x.arc(X,Y,(i%15?2:6)*k,0,6.283);x.fill();
+    }
+  }
+  function draw(){
+    x.clearRect(0,0,S,S);
+    const pulse=1+Math.sin(t*2)*.03;
+    const g=x.createRadialGradient(S/2,S/2,0,S/2,S/2,S*.42*pulse);
+    g.addColorStop(0,'rgba(255,31,61,.55)');g.addColorStop(.5,'rgba(139,0,20,.25)');g.addColorStop(1,'rgba(139,0,20,0)');
+    x.fillStyle=g;x.fillRect(0,0,S,S);
+    ring(1.35,.35,t,false);ring(1.5,-.45,-t*.7,false);
+    for(const p of pts){
+      const [X,Y,Z,k]=proj(p.x*pulse,p.y*pulse,p.z*pulse,.35),o=(Z+1.2)/2.2;
+      if(p.ch){x.font=`bold ${20*k}px monospace`;x.fillStyle=`rgba(255,190,198,${o})`;x.fillText(p.ch,X,Y)}
+      else{x.fillStyle=`rgba(255,31,61,${o})`;x.beginPath();x.arc(X,Y,3.2*k,0,6.283);x.fill()}
+    }
+    ring(1.35,.35,t,true);ring(1.5,-.45,-t*.7,true);
+    x.font='110px Lalezar,sans-serif';x.fillStyle='#fff';x.shadowColor='#ff1f3d';x.shadowBlur=40;
+    x.fillText('</>',S/2,S/2);x.shadowBlur=0;
+  }
+  draw();
+  if(still)return;
+  let seen=true;
+  new IntersectionObserver(e=>seen=e[0].isIntersecting).observe(c);
+  (function loop(){
+    if(seen){ay+=speed;speed+=(.006-speed)*.03;t+=.016;draw()}
+    requestAnimationFrame(loop);
+  })();
+})();
 </script>
 </body>
 </html>
